@@ -24,6 +24,17 @@ the current implementation.
 Inventory, payment, shipping, refunds and stock release are **simulated**. No
 real stock, money or shipments are affected.
 
+## What I learned
+
+- Use AWS SSO and Terraform to configure and manage cloud resources.
+- Build a serverless API with API Gateway, Python Lambda functions and DynamoDB.
+- Use Cognito login and user identities to protect access to orders.
+- Connect services asynchronously with DynamoDB Streams and EventBridge.
+- Model an order workflow and simulated compensation with Step Functions.
+- Use IAM permissions, CloudWatch alarms and an SQS failure queue.
+- Query a DynamoDB index for a user's orders and paginate the results.
+- Test locally with simulated AWS responses and monitor costs with AWS Budgets.
+
 ## Where to look
 
 | File or folder | Purpose |
