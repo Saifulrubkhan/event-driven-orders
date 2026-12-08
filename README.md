@@ -34,7 +34,7 @@ Everything is built with Terraform and deployed by GitHub Actions. Running it co
 
 ## Build progress
 
-- [x] **Step 1:** project setup, architecture diagram, $20 budget alert ([guide](docs/steps/01-setup.md))
+- [x] **Step 1:** project setup, architecture diagram, $20 budget alert
 - [ ] **Step 2:** orders API (API Gateway, two Lambda functions, DynamoDB, idempotency)
 - [ ] **Step 3:** EventBridge bus and the Step Functions workflow with undo steps
 - [ ] **Step 4:** notifications queue, dead letter queue and a replay script

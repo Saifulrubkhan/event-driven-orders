@@ -1,143 +1,153 @@
-<mxfile host="65bd71144e">
-    <diagram name="Event driven orders" id="design1">
-        <mxGraphModel dx="2369" dy="646" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="920" background="#FFFFFF" math="0" shadow="0">
-            <root>
-                <mxCell id="0"/>
-                <mxCell id="1" parent="0"/>
-                <mxCell id="title" parent="1" style="text;html=1;fontColor=#F4F4F5;fontSize=20;fontStyle=1;align=left;" value="Event driven order system on AWS" vertex="1">
-                    <mxGeometry height="40" width="700" x="40" y="30" as="geometry"/>
-                </mxCell>
-                <mxCell id="subtitle" parent="1" style="text;html=1;fontColor=#A1A1AA;fontSize=13;align=left;" value="Orders are accepted fast, then processed in the background by a workflow that can undo its own steps" vertex="1">
-                    <mxGeometry height="24" width="900" x="40" y="64" as="geometry"/>
-                </mxCell>
-                <mxCell id="cloud" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#52525B;dashed=1;fontColor=#A1A1AA;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;arcSize=2;" value="AWS Cloud (ca-central-1)" vertex="1">
-                    <mxGeometry height="700" width="1420" x="-50" y="400" as="geometry"/>
-                </mxCell>
-                <mxCell id="wf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#E7157B;dashed=1;fontColor=#F4F4F5;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;arcSize=3;" value="Order workflow&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#A1A1AA&quot;&gt;Step Functions&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="420" width="420" x="840" y="150" as="geometry"/>
-                </mxCell>
-                <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A5F;strokeColor=#60A5FA;fontColor=#F4F4F5;fontSize=13;arcSize=12;" value="Customer&lt;br&gt;&lt;font style=&quot;font-size:11px&quot; color=&quot;#A1A1AA&quot;&gt;web or mobile app&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="60" width="130" x="40" y="332" as="geometry"/>
-                </mxCell>
-                <mxCell id="api" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;fillColor=#8C4FFF;" value="Orders API&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;API Gateway&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="290" y="330" as="geometry"/>
-                </mxCell>
-                <mxCell id="create" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Create order&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;Lambda&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="490" y="230" as="geometry"/>
-                </mxCell>
-                <mxCell id="get" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Get order&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;Lambda&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="490" y="440" as="geometry"/>
-                </mxCell>
-                <mxCell id="table" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;fillColor=#C925D1;" value="Orders table&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;DynamoDB&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="690" y="640" as="geometry"/>
-                </mxCell>
-                <mxCell id="bus" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;fillColor=#E7157B;" value="Order events&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;EventBridge&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="690" y="230" as="geometry"/>
-                </mxCell>
-                <mxCell id="sfn" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;fillColor=#E7157B;" value="Run steps&lt;br&gt;in order" vertex="1">
-                    <mxGeometry height="64" width="64" x="870" y="230" as="geometry"/>
-                </mxCell>
-                <mxCell id="reserve" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Reserve stock" vertex="1">
-                    <mxGeometry height="56" width="56" x="1010" y="200" as="geometry"/>
-                </mxCell>
-                <mxCell id="charge" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Charge payment" vertex="1">
-                    <mxGeometry height="56" width="56" x="1010" y="320" as="geometry"/>
-                </mxCell>
-                <mxCell id="ship" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Ship order&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;container image&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="56" width="56" x="1010" y="440" as="geometry"/>
-                </mxCell>
-                <mxCell id="refund" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Refund payment" vertex="1">
-                    <mxGeometry height="56" width="56" x="1160" y="320" as="geometry"/>
-                </mxCell>
-                <mxCell id="release" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Release stock" vertex="1">
-                    <mxGeometry height="56" width="56" x="1160" y="200" as="geometry"/>
-                </mxCell>
-                <mxCell id="queue" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;fillColor=#E7157B;" value="Notifications queue&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;SQS&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="1340" y="230" as="geometry"/>
-                </mxCell>
-                <mxCell id="notify" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Send notification&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;Lambda&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="1520" y="230" as="geometry"/>
-                </mxCell>
-                <mxCell id="dlq" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;fillColor=#E7157B;" value="Dead letter queue&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;SQS&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="1340" y="430" as="geometry"/>
-                </mxCell>
-                <mxCell id="cw" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;fillColor=#E7157B;" value="Alarms and dashboard&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;CloudWatch&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="1340" y="640" as="geometry"/>
-                </mxCell>
-                <mxCell id="sns" parent="1" style="sketch=0;outlineConnect=0;fontColor=#F4F4F5;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;fillColor=#E7157B;" value="Alert email&lt;br&gt;&lt;font style=&quot;font-size:10px&quot; color=&quot;#A1A1AA&quot;&gt;SNS&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="64" width="64" x="1520" y="640" as="geometry"/>
-                </mxCell>
-                <mxCell id="xray" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#27272A;strokeColor=#71717A;fontColor=#F4F4F5;fontSize=12;arcSize=12;" value="X-Ray traces every request from the API to the last step" vertex="1">
-                    <mxGeometry height="50" width="300" x="880" y="650" as="geometry"/>
-                </mxCell>
-                <mxCell id="e1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="api" value="places order">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e2" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="create" value="POST /orders">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e3" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="get" value="GET /orders/{id}">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e4" edge="1" parent="1" source="create" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="table" value="saves order once">
-                    <mxGeometry relative="1" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="506" y="390"/>
-                            <mxPoint x="620" y="390"/>
-                            <mxPoint x="620" y="656"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="e5" edge="1" parent="1" source="get" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="table" value="reads order">
-                    <mxGeometry relative="1" as="geometry">
-                        <Array as="points">
-                            <mxPoint x="522" y="688"/>
-                        </Array>
-                    </mxGeometry>
-                </mxCell>
-                <mxCell id="e6" edge="1" parent="1" source="create" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="bus" value="publishes&lt;br&gt;OrderPlaced">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e7" edge="1" parent="1" source="bus" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="sfn" value="starts">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e8" edge="1" parent="1" source="sfn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="reserve" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e9" edge="1" parent="1" source="reserve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="charge" value="then">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e10" edge="1" parent="1" source="charge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="ship" value="then">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e11" edge="1" parent="1" source="ship" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F87171;fontColor=#FCA5A5;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="refund" value="if shipping fails">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e12" edge="1" parent="1" source="refund" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F87171;fontColor=#FCA5A5;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="release" value="then">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e13" edge="1" parent="1" source="wf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;exitX=0.1;exitY=1;exitDx=0;exitDy=0;" target="table" value="updates status">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e14" edge="1" parent="1" source="wf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="queue" value="sends result">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e15" edge="1" parent="1" source="queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="notify" value="delivers">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e16" edge="1" parent="1" source="queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F87171;fontColor=#FCA5A5;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="dlq" value="after 3 failed tries">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e17" edge="1" parent="1" source="dlq" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="cw" value="messages waiting">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="e18" edge="1" parent="1" source="cw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=#D4D4D8;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="sns" value="sends alert">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#27272A;strokeColor=#71717A;fontColor=#F4F4F5;fontSize=12;align=left;spacingLeft=12;arcSize=8;" value="&lt;b&gt;How to read this&lt;/b&gt;&lt;br&gt;Solid line: the customer waits for it&lt;br&gt;Dashed line: happens in the background&lt;br&gt;&lt;font color=&quot;#FCA5A5&quot;&gt;Red line: undo or failure path&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="80" width="300" x="40" y="830" as="geometry"/>
-                </mxCell>
-            </root>
-        </mxGraphModel>
-    </diagram>
+<mxfile host="app.diagrams.net">
+  <diagram name="Event driven orders" id="design1">
+    <mxGraphModel dx="2336" dy="918" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1700" pageHeight="920" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontColor=default;fontSize=20;fontStyle=1;align=left;" value="Event driven order system on AWS" vertex="1">
+          <mxGeometry height="40" width="700" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;fontColor=default;fontSize=13;align=left;" value="Orders are accepted fast, then processed in the background by a workflow that can undo its own steps" vertex="1">
+          <mxGeometry height="24" width="900" x="40" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="cloud" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#52525B;dashed=1;fontColor=light-dark(#D4D4D8,#00FF00);verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;arcSize=2;" value="&lt;span style=&quot;background-color: light-dark(rgb(255, 255, 255), rgb(0, 255, 128));&quot;&gt;AWS Cloud (us-east-1)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="690" width="1590" x="20" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="wf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#E7157B;dashed=1;fontColor=default;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;arcSize=3;" value="Order workflow&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Step Functions&lt;/font&gt;" vertex="1">
+          <mxGeometry height="420" width="420" x="840" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="user" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1E3A5F;strokeColor=#60A5FA;fontColor=light-dark(#F4F4F5,#1A1A1A);fontSize=13;arcSize=12;" value="Customer&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;web or mobile app&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="130" x="40" y="332" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;fillColor=#8C4FFF;" value="Orders API&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;API Gateway&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="290" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="create" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Create order&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Lambda&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="490" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="get" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Get order&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Lambda&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="490" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="table" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;fillColor=#C925D1;" value="Orders table&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;DynamoDB&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="690" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="bus" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.eventbridge;fillColor=#E7157B;" value="Order events&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;EventBridge&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="690" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="sfn" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.step_functions;fillColor=#E7157B;" value="Run steps&lt;br&gt;in order" vertex="1">
+          <mxGeometry height="64" width="64" x="870" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="reserve" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Reserve stock" vertex="1">
+          <mxGeometry height="56" width="56" x="1010" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="charge" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Charge payment" vertex="1">
+          <mxGeometry height="56" width="56" x="1010" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="ship" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Ship order&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;container image&lt;/font&gt;" vertex="1">
+          <mxGeometry height="56" width="56" x="1010" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="refund" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Refund payment" vertex="1">
+          <mxGeometry height="56" width="56" x="1160" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="release" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Release stock" vertex="1">
+          <mxGeometry height="56" width="56" x="1160" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="queue" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;fillColor=#E7157B;" value="Notifications queue&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;SQS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="1340" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="notify" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#ED7100;" value="Send notification&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Lambda&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="1520" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="dlq" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;fillColor=#E7157B;" value="Dead letter queue&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;SQS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="1340" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="cw" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;fillColor=#E7157B;" value="Alarms and dashboard&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;CloudWatch&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="1340" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="sns" parent="1" style="sketch=0;outlineConnect=0;fontColor=default;gradientColor=none;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;fillColor=#E7157B;" value="Alert email&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;SNS&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="64" x="1520" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="xray" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=light-dark(#27272A,#FFFFFF);strokeColor=#71717A;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=12;arcSize=12;gradientColor=light-dark(#000000,#BC00FF);" value="X-Ray traces every request from the API to the last step" vertex="1">
+          <mxGeometry height="50" width="300" x="880" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="api" value="places order">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=default;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="create" value="POST /orders">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="get" value="GET /orders/{id}">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="create" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" target="table" value="saves order once">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="506" y="390" />
+              <mxPoint x="620" y="390" />
+              <mxPoint x="620" y="656" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="get" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#F4F4F5,#1A1A1A);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="table" value="reads order">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="522" y="688" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="create" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="bus" value="publishes&lt;br&gt;OrderPlaced">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="bus" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="sfn" value="starts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="sfn" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=default;fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="reserve" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="reserve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="charge" value="then">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="charge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="ship" value="then">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="ship" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F87171;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="refund" value="if shipping fails">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="refund" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F87171;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="release" value="then">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="1" source="wf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#FFFFFF,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;exitX=0.1;exitY=1;exitDx=0;exitDy=0;" target="table" value="updates status">
+          <mxGeometry relative="1" x="0.0174" y="-5" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" edge="1" parent="1" source="wf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=default;fontSize=11;labelBackgroundColor=light-dark(#FFFFFF,#FFFFFF);endArrow=block;endFill=1;dashed=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;" target="queue" value="sends result">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" edge="1" parent="1" source="queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="notify" value="delivers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" edge="1" parent="1" source="queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F87171;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;dashed=1;" target="dlq" value="after 3 failed tries">
+          <mxGeometry relative="1" x="-0.1169" as="geometry">
+            <Array as="points">
+              <mxPoint x="1372" y="362" />
+              <mxPoint x="1390" y="362" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e17" edge="1" parent="1" source="dlq" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="cw" value="messages waiting">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="cw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#A1A1AA;fontColor=light-dark(#D4D4D8,#FFFFFF);fontSize=11;labelBackgroundColor=#18181B;endArrow=block;endFill=1;" target="sns" value="sends alert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=default;strokeColor=#71717A;fontColor=default;fontSize=12;align=left;spacingLeft=12;arcSize=8;" value="&lt;b&gt;How to read this&lt;/b&gt;&lt;br&gt;Solid line: the customer waits for it&lt;br&gt;Dashed line: happens in the background&lt;br&gt;&lt;font&gt;Red line: undo or failure path&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="300" x="70" y="720" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>
