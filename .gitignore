@@ -26,3 +26,4 @@ Thumbs.db
 # Secrets, just in case
 .env
 *.pem
+*-setup.md
