@@ -27,3 +27,6 @@ Thumbs.db
 .env
 *.pem
 *-setup.md
+
+# Personal build notes
+docs/steps/01-setup.md
