@@ -1,6 +1,5 @@
 provider "aws" {
-  region  = var.region
-  profile = "admin"
+  region = var.region
 
   # Every resource gets these tags, so Cost Explorer can show
   # exactly what this project costs.

@@ -1,68 +1,130 @@
-# Event driven order system on AWS
+# Event-driven orders on AWS
 
-A serverless backend that takes an order in milliseconds, then processes it in the background: reserve stock, charge payment, ship. If a later step fails, the workflow undoes the earlier ones, so a customer is never charged for an order that can't ship.
-
-Everything is built with Terraform and deployed by GitHub Actions. Running it costs close to nothing.
+A teaching project that accepts an order through an API and processes it
+asynchronously. The frontend is a separate project.
 
 ![Architecture](docs/architecture.drawio.png)
 
-> This image is also the editable diagram. Open it with the draw.io extension in VS Code or at app.diagrams.net.
+The diagram shows the broader planned architecture; the flow below describes
+the current implementation.
 
-## How an order flows
+## Follow an order
 
-1. The customer sends `POST /orders` to API Gateway.
-2. The **Create order** function checks the request, saves it once (an idempotency key stops duplicates when the customer clicks twice), and returns `202 Accepted` right away.
-3. It publishes an `OrderPlaced` event to EventBridge.
-4. EventBridge starts the **Step Functions** workflow: reserve stock, then charge payment, then ship.
-5. If shipping fails, the workflow refunds the payment and releases the stock. This is the saga pattern.
-6. The result goes to an SQS queue, and a function sends the notification. Messages that fail 3 times move to a dead letter queue, which raises a CloudWatch alarm and emails me.
-7. The customer can check progress any time with `GET /orders/{id}`.
+1. A user signs in with Cognito and sends `POST /orders` to API Gateway.
+2. The create-order Lambda validates the request and stores a `PENDING` order
+   in DynamoDB. It returns immediately with the order ID.
+3. A DynamoDB stream invokes the publisher Lambda, which sends an
+   `OrderPlaced` event to EventBridge.
+4. EventBridge starts a Step Functions workflow. It changes the order to
+   `PROCESSING`, simulates reservation, payment and shipping, then marks the
+   order `COMPLETED` or `FAILED`.
+5. The user can retrieve the order with `GET /orders/{order_id}` or list their
+   orders with `GET /orders`.
 
-## What this project shows
+Inventory, payment, shipping, refunds and stock release are **simulated**. No
+real stock, money or shipments are affected.
 
-| Skill | Where to look |
+## Where to look
+
+| File or folder | Purpose |
 |---|---|
-| Event driven design | EventBridge bus and rules |
-| Workflow with undo steps (saga) | Step Functions definition |
-| Safe retries (idempotency) | Create order function |
-| Failure handling | SQS dead letter queue and replay script |
-| Container images on Lambda | Ship order function |
-| Infrastructure as code | `terraform/` |
-| CI/CD with no stored AWS keys | GitHub Actions with OIDC |
-| Observability | X-Ray traces, CloudWatch dashboard and alarms |
-| Cost awareness | Budget alert from day one, cost section below |
+| `src/create_order/handler.py` | Validate and create an order |
+| `src/get_order/handler.py` | Get or list the signed-in user's orders |
+| `src/publish_order/handler.py` | Publish new orders to EventBridge |
+| `terraform/api.tf` | API Gateway and orders table |
+| `terraform/lambda.tf` | API Lambda functions and permissions |
+| `terraform/cognito.tf` | Cognito user pools and clients |
+| `terraform/processing.tf` | Stream, event bus and workflow resources |
+| `terraform/order-workflow.asl.json.tftpl` | Step Functions workflow definition |
+| `terraform/budget.tf` | Account-wide budget alert |
+| `tests/` | Local-only tests using simulated AWS responses (not tracked by Git) |
 
-## Build progress
+## Run the tests
 
-- [x] **Step 1:** project setup, architecture diagram, $20 budget alert
-- [ ] **Step 2:** orders API (API Gateway, two Lambda functions, DynamoDB, idempotency)
-- [ ] **Step 3:** EventBridge bus and the Step Functions workflow with undo steps
-- [ ] **Step 4:** notifications queue, dead letter queue and a replay script
-- [ ] **Step 5:** ship order as a container image, plus the GitHub Actions pipeline with OIDC
-- [ ] **Step 6:** tracing, dashboard, alarms, load test and the final write up
-
-## Repository layout
-
-```
-event-driven-orders/
-  docs/
-    architecture.drawio.png   architecture diagram (image you can also edit)
-    steps/                build guide, one file per step
-  terraform/              all AWS infrastructure
-  src/                    Lambda function code (from step 2)
+```bash
+python3.13 -m unittest discover -s tests
 ```
 
-## Cost
+These tests are ignored by Git and are not included in a clone of the
+repository. They do not deploy resources or verify a live AWS integration.
 
-| Item | Expected monthly cost |
+## Deploy the backend
+
+Configure AWS credentials first. The default region is `us-east-1`; Terraform
+also requires `alert_email` for budget notifications. You can provide it when
+prompted or in an ignored `terraform/terraform.tfvars` file.
+
+```bash
+cd terraform
+terraform init
+terraform validate
+terraform plan
+terraform apply
+terraform output
+```
+
+If you use the `admin` AWS SSO profile, prefix AWS and Terraform commands with
+`AWS_PROFILE=admin`. Review the plan before applying. Creating AWS resources can
+incur charges; a budget alert does not stop spending.
+Make sure Terraform is using the correct state. If a plan proposes creating
+resources that already exist, do not apply it until the state is investigated.
+For an existing deployment, removing the per-user limiter means the plan will
+propose deleting its DynamoDB table and IAM policies. Coordinate the backend
+and frontend updates: older frontend versions send an unsupported header.
+
+## Try the API
+
+Configure the separate frontend with the API endpoint and public Cognito
+issuer and client ID from Terraform outputs. It must use Cognito's
+authorization code flow with PKCE S256, validate a random `state`, and request
+the `openid` and `aws.cognito.signin.user.admin` scopes. Cognito does not
+enforce PKCE for the client. Send the access token as
+`Authorization: Bearer <token>`:
+
+```json
+{"items":[{"sku":"BOOK-1","quantity":2}]}
+```
+
+Send this body to `POST /orders`. Every submission creates a new order: retrying
+after a timeout may create a duplicate. The authenticated user's Cognito `sub`,
+not a value in the request body, is used for ownership.
+
+`GET /orders` returns up to 20 orders and a `next_token` for the next page; pass
+it back as the `next_token` query parameter.
+The DynamoDB index is eventually consistent, so new orders may take a short
+time to appear. Orders created without a verified owner are not accessible
+through this API.
+
+For local frontend development, Cognito's callback is
+`http://localhost:3000/callback` and API CORS allows `http://localhost:3000`.
+Before deploying the frontend, register its HTTPS callback and update the
+allowed origin. Vite configuration must not contain secrets.
+
+The API uses the public Cognito pool; users from the retained administrator
+pool must register again. Existing orders without an owner need a separate
+ownership migration. Optional TOTP MFA requires a frontend enrollment flow.
+
+## Try failures
+
+Create an order with one of these SKUs:
+
+| SKU | Simulated failure |
 |---|---|
-| Lambda, API Gateway, DynamoDB, SQS, EventBridge | Free tier for demo traffic |
-| Step Functions | Free tier covers 4,000 state changes a month |
-| CloudWatch alarms and dashboard | Under $1 |
-| AWS Budgets | Free (first 2 budgets) |
+| `FAIL-RESERVE` | Reservation |
+| `FAIL-PAYMENT` | Payment, followed by stock release |
+| `FAIL-SHIP` | Shipping, followed by refund and stock release |
 
-Nothing in this design charges by the hour, so leaving it deployed costs almost nothing.
+See the Step Functions execution history for the simulated steps. Only orders
+inserted after the DynamoDB stream is enabled are processed; older pending
+orders are not backfilled.
 
-## Author
+## Demo limitations
 
-Saiful Khan, DevOps and AWS engineer. [khansaiful.com](https://khansaiful.com)
+Delivery failures go to an SQS queue. CloudWatch alarms exist for queued
+failures and failed or timed-out workflows, but do not send notifications.
+There is no automatic replay or recovery for an order stuck in `PROCESSING`.
+Stream records expire, so inspect failures promptly. API Gateway also has a
+shared best-effort throttle, but no per-user rate limit; neither is a spending
+cap. This is a demo, not a production-ready system. API authentication does
+not restrict AWS principals that are separately allowed to invoke Lambda
+directly.

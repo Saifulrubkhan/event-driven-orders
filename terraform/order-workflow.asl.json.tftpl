@@ -1,0 +1,130 @@
+{
+  "Comment": "Simulated order processing. No real inventory, payment, or shipping operations occur.",
+  "StartAt": "ClaimOrder",
+  "TimeoutSeconds": 300,
+  "States": {
+    "ClaimOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${table_name}",
+        "Key": {"order_id": {"S.$": "$.order_id"}},
+        "UpdateExpression": "SET #status = :processing, processing_execution = :execution",
+        "ConditionExpression": "attribute_exists(order_id) AND (#status = :pending OR (#status = :processing AND processing_execution = :execution))",
+        "ExpressionAttributeNames": {"#status": "status"},
+        "ExpressionAttributeValues": {
+          ":pending": {"S": "PENDING"},
+          ":processing": {"S": "PROCESSING"},
+          ":execution": {"S.$": "$$.Execution.Id"}
+        }
+      },
+      "Retry": [{
+        "ErrorEquals": ["DynamoDB.ProvisionedThroughputExceededException", "DynamoDB.InternalServerError", "DynamoDB.RequestLimitExceeded", "DynamoDB.ThrottlingException", "States.Timeout"],
+        "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 4
+      }],
+      "Catch": [{
+        "ErrorEquals": ["DynamoDB.ConditionalCheckFailedException"],
+        "ResultPath": null,
+        "Next": "CheckClaim"
+      }],
+      "ResultPath": null,
+      "Next": "CheckReservation"
+    },
+    "CheckClaim": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:getItem",
+      "Parameters": {
+        "TableName": "${table_name}",
+        "Key": {"order_id": {"S.$": "$.order_id"}},
+        "ConsistentRead": true,
+        "ProjectionExpression": "#status, processing_execution",
+        "ExpressionAttributeNames": {"#status": "status"}
+      },
+      "ResultPath": "$.claim",
+      "Next": "DuplicateOrError"
+    },
+    "DuplicateOrError": {
+      "Type": "Choice",
+      "Choices": [{
+        "And": [
+          {"Variable": "$.claim.Item.processing_execution.S", "IsPresent": true},
+          {"Variable": "$.claim.Item.status.S", "IsPresent": true},
+          {"Or": [
+            {"Variable": "$.claim.Item.status.S", "StringEquals": "PROCESSING"},
+            {"Variable": "$.claim.Item.status.S", "StringEquals": "COMPLETED"},
+            {"Variable": "$.claim.Item.status.S", "StringEquals": "FAILED"}
+          ]}
+        ],
+        "Next": "Duplicate"
+      }],
+      "Default": "ClaimFailed"
+    },
+    "Duplicate": {"Type": "Succeed"},
+    "ClaimFailed": {"Type": "Fail", "Error": "OrderClaimFailed", "Cause": "Order missing or in an unexpected state"},
+    "CheckReservation": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.failure_step", "StringEquals": "reserve", "Next": "MarkFailed"}],
+      "Default": "SimulateReservation"
+    },
+    "SimulateReservation": {"Type": "Pass", "Next": "CheckPayment"},
+    "CheckPayment": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.failure_step", "StringEquals": "payment", "Next": "SimulateReleaseStock"}],
+      "Default": "SimulatePayment"
+    },
+    "SimulatePayment": {"Type": "Pass", "Next": "CheckShipping"},
+    "CheckShipping": {
+      "Type": "Choice",
+      "Choices": [{"Variable": "$.failure_step", "StringEquals": "shipping", "Next": "SimulateRefund"}],
+      "Default": "SimulateShipping"
+    },
+    "SimulateShipping": {"Type": "Pass", "Next": "MarkCompleted"},
+    "SimulateRefund": {"Type": "Pass", "Next": "SimulateReleaseStock"},
+    "SimulateReleaseStock": {"Type": "Pass", "Next": "MarkFailed"},
+    "MarkCompleted": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${table_name}",
+        "Key": {"order_id": {"S.$": "$.order_id"}},
+        "UpdateExpression": "SET #status = :completed",
+        "ConditionExpression": "processing_execution = :execution AND (#status = :processing OR #status = :completed)",
+        "ExpressionAttributeNames": {"#status": "status"},
+        "ExpressionAttributeValues": {
+          ":processing": {"S": "PROCESSING"},
+          ":completed": {"S": "COMPLETED"},
+          ":execution": {"S.$": "$$.Execution.Id"}
+        }
+      },
+      "Retry": [{
+        "ErrorEquals": ["DynamoDB.ProvisionedThroughputExceededException", "DynamoDB.InternalServerError", "DynamoDB.RequestLimitExceeded", "DynamoDB.ThrottlingException", "States.Timeout"],
+        "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 4
+      }],
+      "ResultPath": null,
+      "End": true
+    },
+    "MarkFailed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Parameters": {
+        "TableName": "${table_name}",
+        "Key": {"order_id": {"S.$": "$.order_id"}},
+        "UpdateExpression": "SET #status = :failed, failure_step = :reason",
+        "ConditionExpression": "processing_execution = :execution AND (#status = :processing OR #status = :failed)",
+        "ExpressionAttributeNames": {"#status": "status"},
+        "ExpressionAttributeValues": {
+          ":processing": {"S": "PROCESSING"},
+          ":failed": {"S": "FAILED"},
+          ":reason": {"S.$": "$.failure_step"},
+          ":execution": {"S.$": "$$.Execution.Id"}
+        }
+      },
+      "Retry": [{
+        "ErrorEquals": ["DynamoDB.ProvisionedThroughputExceededException", "DynamoDB.InternalServerError", "DynamoDB.RequestLimitExceeded", "DynamoDB.ThrottlingException", "States.Timeout"],
+        "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 4
+      }],
+      "ResultPath": null,
+      "End": true
+    }
+  }
+}

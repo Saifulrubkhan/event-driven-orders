@@ -1,7 +1,7 @@
 variable "region" {
   description = "AWS region for every resource in this project."
   type        = string
-  default     = "ca-central-1"
+  default     = "us-east-1"
 }
 
 variable "project_name" {

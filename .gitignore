@@ -4,10 +4,12 @@
 *.tfstate.*
 *.tfplan
 crash.log
-terraform.tfvars
+*.tfvars
+*.tfvars.json
 # keep .terraform.lock.hcl committed so everyone gets the same provider version
 
 # Python
+tests/
 __pycache__/
 *.pyc
 .venv/
