@@ -33,7 +33,7 @@ real stock, money or shipments are affected.
 - Model an order workflow and simulated compensation with Step Functions.
 - Use IAM permissions, CloudWatch alarms and an SQS failure queue.
 - Query a DynamoDB index for a user's orders and paginate the results.
-- Test locally with simulated AWS responses and monitor costs with AWS Budgets.
+- Monitor costs with AWS Budgets.
 
 ## Where to look
 
@@ -48,16 +48,6 @@ real stock, money or shipments are affected.
 | `terraform/processing.tf` | Stream, event bus and workflow resources |
 | `terraform/order-workflow.asl.json.tftpl` | Step Functions workflow definition |
 | `terraform/budget.tf` | Account-wide budget alert |
-| `tests/` | Local-only tests using simulated AWS responses (not tracked by Git) |
-
-## Run the tests
-
-```bash
-python3.13 -m unittest discover -s tests
-```
-
-These tests are ignored by Git and are not included in a clone of the
-repository. They do not deploy resources or verify a live AWS integration.
 
 ## Deploy the backend
 
