@@ -61,14 +61,23 @@ class OrderAuthorizationTests(unittest.TestCase):
         order_id = json.loads(created["body"])["order_id"]
         self.assertEqual(created["statusCode"], 202)
         self.assertEqual(self.table.items[order_id]["owner_sub"], "alice")
+        self.assertEqual(self.table.items[order_id]["simulate_failure"], "none")
         fetched = self.orders.handler(event("alice", order_id=order_id), None)
         self.assertEqual(fetched["statusCode"], 200)
-        self.assertEqual(set(json.loads(fetched["body"])), {"order_id", "created_at", "status", "items"})
+        body = json.loads(fetched["body"])
+        self.assertEqual(set(body), {"order_id", "created_at", "status", "items"})
+        self.assertNotIn("simulate_failure", body)
         self.assertEqual(self.orders.handler(event("bob", order_id=order_id), None)["statusCode"], 404)
 
     def test_old_orders_are_denied_even_if_customer_id_matches(self):
         self.table.items["old"] = {"order_id": "old", "customer_id": "alice"}
         self.assertEqual(self.orders.handler(event("alice", order_id="old"), None)["statusCode"], 404)
+
+    def test_failure_sku_is_stored_for_the_workflow(self):
+        for sku, step in [("FAIL-RESERVE", "reserve"), ("FAIL-PAYMENT", "payment"), ("FAIL-SHIP", "shipping")]:
+            created = self.orders.handler(event("alice", {"items": [{"sku": sku, "quantity": 1}]}), None)
+            order_id = json.loads(created["body"])["order_id"]
+            self.assertEqual(self.table.items[order_id]["simulate_failure"], step)
 
     def test_repeated_requests_create_separate_orders(self):
         first = self.orders.handler(event("alice", self.body), None)

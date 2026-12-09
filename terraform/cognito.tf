@@ -1,19 +1,3 @@
-resource "aws_cognito_user_pool" "orders" {
-  name = "${var.project_name}-users"
-
-  admin_create_user_config {
-    allow_admin_create_user_only = true
-  }
-}
-
-resource "aws_cognito_user_pool_client" "orders" {
-  name         = "${var.project_name}-client"
-  user_pool_id = aws_cognito_user_pool.orders.id
-
-  explicit_auth_flows           = ["ALLOW_USER_PASSWORD_AUTH", "ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
-  prevent_user_existence_errors = "ENABLED"
-}
-
 resource "aws_cognito_user_pool" "public" {
   name                     = "${var.project_name}-public-users"
   user_pool_tier           = "ESSENTIALS"
@@ -54,7 +38,7 @@ resource "aws_cognito_user_pool_client" "public" {
   allowed_oauth_scopes                 = ["openid", "email", "aws.cognito.signin.user.admin"]
   callback_urls                        = ["http://localhost:3000/callback"]
   supported_identity_providers         = ["COGNITO"]
-  explicit_auth_flows                  = ["ALLOW_USER_SRP_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
+  explicit_auth_flows                  = ["ALLOW_USER_SRP_AUTH", "ALLOW_USER_PASSWORD_AUTH", "ALLOW_REFRESH_TOKEN_AUTH"]
   prevent_user_existence_errors        = "ENABLED"
 }
 

@@ -1,21 +1,20 @@
 {
-  "Comment": "Simulated order processing. No real inventory, payment, or shipping operations occur.",
-  "StartAt": "ClaimOrder",
+  "Comment": "Simulated order processing. Started by the OrderPlaced event from a new order.",
+  "StartAt": "MarkProcessing",
   "TimeoutSeconds": 300,
   "States": {
-    "ClaimOrder": {
+    "MarkProcessing": {
       "Type": "Task",
       "Resource": "arn:aws:states:::dynamodb:updateItem",
       "Parameters": {
         "TableName": "${table_name}",
         "Key": {"order_id": {"S.$": "$.order_id"}},
-        "UpdateExpression": "SET #status = :processing, processing_execution = :execution",
-        "ConditionExpression": "attribute_exists(order_id) AND (#status = :pending OR (#status = :processing AND processing_execution = :execution))",
+        "UpdateExpression": "SET #status = :processing",
+        "ConditionExpression": "#status = :pending",
         "ExpressionAttributeNames": {"#status": "status"},
         "ExpressionAttributeValues": {
           ":pending": {"S": "PENDING"},
-          ":processing": {"S": "PROCESSING"},
-          ":execution": {"S.$": "$$.Execution.Id"}
+          ":processing": {"S": "PROCESSING"}
         }
       },
       "Retry": [{
@@ -25,42 +24,12 @@
       "Catch": [{
         "ErrorEquals": ["DynamoDB.ConditionalCheckFailedException"],
         "ResultPath": null,
-        "Next": "CheckClaim"
+        "Next": "AlreadyStarted"
       }],
       "ResultPath": null,
       "Next": "CheckReservation"
     },
-    "CheckClaim": {
-      "Type": "Task",
-      "Resource": "arn:aws:states:::dynamodb:getItem",
-      "Parameters": {
-        "TableName": "${table_name}",
-        "Key": {"order_id": {"S.$": "$.order_id"}},
-        "ConsistentRead": true,
-        "ProjectionExpression": "#status, processing_execution",
-        "ExpressionAttributeNames": {"#status": "status"}
-      },
-      "ResultPath": "$.claim",
-      "Next": "DuplicateOrError"
-    },
-    "DuplicateOrError": {
-      "Type": "Choice",
-      "Choices": [{
-        "And": [
-          {"Variable": "$.claim.Item.processing_execution.S", "IsPresent": true},
-          {"Variable": "$.claim.Item.status.S", "IsPresent": true},
-          {"Or": [
-            {"Variable": "$.claim.Item.status.S", "StringEquals": "PROCESSING"},
-            {"Variable": "$.claim.Item.status.S", "StringEquals": "COMPLETED"},
-            {"Variable": "$.claim.Item.status.S", "StringEquals": "FAILED"}
-          ]}
-        ],
-        "Next": "Duplicate"
-      }],
-      "Default": "ClaimFailed"
-    },
-    "Duplicate": {"Type": "Succeed"},
-    "ClaimFailed": {"Type": "Fail", "Error": "OrderClaimFailed", "Cause": "Order missing or in an unexpected state"},
+    "AlreadyStarted": {"Type": "Succeed"},
     "CheckReservation": {
       "Type": "Choice",
       "Choices": [{"Variable": "$.failure_step", "StringEquals": "reserve", "Next": "MarkFailed"}],
@@ -69,18 +38,16 @@
     "SimulateReservation": {"Type": "Pass", "Next": "CheckPayment"},
     "CheckPayment": {
       "Type": "Choice",
-      "Choices": [{"Variable": "$.failure_step", "StringEquals": "payment", "Next": "SimulateReleaseStock"}],
+      "Choices": [{"Variable": "$.failure_step", "StringEquals": "payment", "Next": "MarkFailed"}],
       "Default": "SimulatePayment"
     },
     "SimulatePayment": {"Type": "Pass", "Next": "CheckShipping"},
     "CheckShipping": {
       "Type": "Choice",
-      "Choices": [{"Variable": "$.failure_step", "StringEquals": "shipping", "Next": "SimulateRefund"}],
+      "Choices": [{"Variable": "$.failure_step", "StringEquals": "shipping", "Next": "MarkFailed"}],
       "Default": "SimulateShipping"
     },
     "SimulateShipping": {"Type": "Pass", "Next": "MarkCompleted"},
-    "SimulateRefund": {"Type": "Pass", "Next": "SimulateReleaseStock"},
-    "SimulateReleaseStock": {"Type": "Pass", "Next": "MarkFailed"},
     "MarkCompleted": {
       "Type": "Task",
       "Resource": "arn:aws:states:::dynamodb:updateItem",
@@ -88,12 +55,11 @@
         "TableName": "${table_name}",
         "Key": {"order_id": {"S.$": "$.order_id"}},
         "UpdateExpression": "SET #status = :completed",
-        "ConditionExpression": "processing_execution = :execution AND (#status = :processing OR #status = :completed)",
+        "ConditionExpression": "#status = :processing OR #status = :completed",
         "ExpressionAttributeNames": {"#status": "status"},
         "ExpressionAttributeValues": {
           ":processing": {"S": "PROCESSING"},
-          ":completed": {"S": "COMPLETED"},
-          ":execution": {"S.$": "$$.Execution.Id"}
+          ":completed": {"S": "COMPLETED"}
         }
       },
       "Retry": [{
@@ -110,13 +76,12 @@
         "TableName": "${table_name}",
         "Key": {"order_id": {"S.$": "$.order_id"}},
         "UpdateExpression": "SET #status = :failed, failure_step = :reason",
-        "ConditionExpression": "processing_execution = :execution AND (#status = :processing OR #status = :failed)",
+        "ConditionExpression": "#status = :processing OR #status = :failed",
         "ExpressionAttributeNames": {"#status": "status"},
         "ExpressionAttributeValues": {
           ":processing": {"S": "PROCESSING"},
           ":failed": {"S": "FAILED"},
-          ":reason": {"S.$": "$.failure_step"},
-          ":execution": {"S.$": "$$.Execution.Id"}
+          ":reason": {"S.$": "$.failure_step"}
         }
       },
       "Retry": [{

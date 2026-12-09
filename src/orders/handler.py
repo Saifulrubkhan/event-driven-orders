@@ -7,7 +7,14 @@ from decimal import Decimal
 import boto3
 
 table = boto3.resource("dynamodb").Table(os.environ["ORDERS_TABLE"])
-VISIBLE = {"#id": "order_id", "#created": "created_at", "#status": "status", "#items": "items"}
+VISIBLE = {
+    "#id": "order_id",
+    "#created": "created_at",
+    "#status": "status",
+    "#items": "items",
+    "#failure": "failure_step",
+}
+FAILURES = {"FAIL-RESERVE": "reserve", "FAIL-PAYMENT": "payment", "FAIL-SHIP": "shipping"}
 
 
 def default(value):
@@ -56,12 +63,16 @@ def create_order(event, owner):
     if error:
         return response(400, {"error": error})
 
+    items = [{"sku": item["sku"].strip(), "quantity": item["quantity"]} for item in payload["items"]]
+    skus = {item["sku"] for item in items}
     order = {
         "order_id": str(uuid.uuid4()),
         "owner_sub": owner,
-        "items": [{"sku": item["sku"].strip(), "quantity": item["quantity"]} for item in payload["items"]],
+        "items": items,
         "status": "PENDING",
         "created_at": datetime.now(timezone.utc).isoformat(),
+        # The stream pipe copies this into the OrderPlaced event. It is not returned by GET.
+        "simulate_failure": next((step for sku, step in FAILURES.items() if sku in skus), "none"),
     }
     table.put_item(Item=order)
     return response(202, {"order_id": order["order_id"], "status": order["status"]})
