@@ -1,18 +1,10 @@
-# --- Lambda packaging ---
+# API Lambda: create an order and fetch one order.
 
-data "archive_file" "create_order" {
+data "archive_file" "orders" {
   type        = "zip"
-  source_file = "${path.module}/../src/create_order/handler.py"
-  output_path = "${path.module}/../build/create_order.zip"
+  source_file = "${path.module}/../src/orders/handler.py"
+  output_path = "${path.module}/../build/orders.zip"
 }
-
-data "archive_file" "get_order" {
-  type        = "zip"
-  source_file = "${path.module}/../src/get_order/handler.py"
-  output_path = "${path.module}/../build/get_order.zip"
-}
-
-# --- IAM: one role per function, least privilege ---
 
 data "aws_iam_policy_document" "lambda_assume" {
   statement {
@@ -24,80 +16,44 @@ data "aws_iam_policy_document" "lambda_assume" {
   }
 }
 
-resource "aws_iam_role" "create_order" {
-  name               = "${var.project_name}-create-order"
+resource "aws_iam_role" "orders" {
+  name               = "${var.project_name}-orders-api"
   assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
 }
 
-resource "aws_iam_role" "get_order" {
-  name               = "${var.project_name}-get-order"
-  assume_role_policy = data.aws_iam_policy_document.lambda_assume.json
-}
-
-resource "aws_iam_role_policy_attachment" "create_order_logs" {
-  role       = aws_iam_role.create_order.name
+resource "aws_iam_role_policy_attachment" "orders_logs" {
+  role       = aws_iam_role.orders.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-resource "aws_iam_role_policy_attachment" "get_order_logs" {
-  role       = aws_iam_role.get_order.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
-}
-
-resource "aws_iam_role_policy" "create_order_db" {
-  name = "orders-table-write"
-  role = aws_iam_role.create_order.id
+resource "aws_iam_role_policy" "orders" {
+  name = "orders-table"
+  role = aws_iam_role.orders.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect   = "Allow"
-      Action   = ["dynamodb:PutItem"]
+      Action   = ["dynamodb:PutItem", "dynamodb:GetItem"]
       Resource = aws_dynamodb_table.orders.arn
     }]
   })
 }
 
-resource "aws_iam_role_policy" "get_order_db" {
-  name = "orders-table-read"
-  role = aws_iam_role.get_order.id
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect   = "Allow"
-        Action   = ["dynamodb:GetItem"]
-        Resource = aws_dynamodb_table.orders.arn
-      },
-      {
-        Effect   = "Allow"
-        Action   = ["dynamodb:Query"]
-        Resource = "${aws_dynamodb_table.orders.arn}/index/orders-by-owner"
-      }
-    ]
-  })
-}
-
-# --- Lambda functions ---
-
-resource "aws_cloudwatch_log_group" "create_order" {
-  name              = "/aws/lambda/${var.project_name}-create-order"
+resource "aws_cloudwatch_log_group" "orders" {
+  name              = "/aws/lambda/${var.project_name}-orders-api"
   retention_in_days = 14
 }
 
-resource "aws_cloudwatch_log_group" "get_order" {
-  name              = "/aws/lambda/${var.project_name}-get-order"
-  retention_in_days = 14
-}
-
-resource "aws_lambda_function" "create_order" {
-  function_name    = "${var.project_name}-create-order"
-  role             = aws_iam_role.create_order.arn
+resource "aws_lambda_function" "orders" {
+  function_name    = "${var.project_name}-orders-api"
+  role             = aws_iam_role.orders.arn
   runtime          = "python3.13"
+  architectures    = ["arm64"] # cheaper than x86, starts at least as fast
   handler          = "handler.handler"
-  filename         = data.archive_file.create_order.output_path
-  source_code_hash = data.archive_file.create_order.output_base64sha256
+  filename         = data.archive_file.orders.output_path
+  source_code_hash = data.archive_file.orders.output_base64sha256
   timeout          = 10
-  memory_size      = 128
+  memory_size      = 256 # more CPU, so boto3 loads faster on a cold start
 
   environment {
     variables = {
@@ -105,24 +61,5 @@ resource "aws_lambda_function" "create_order" {
     }
   }
 
-  depends_on = [aws_cloudwatch_log_group.create_order, aws_iam_role_policy.create_order_db]
-}
-
-resource "aws_lambda_function" "get_order" {
-  function_name    = "${var.project_name}-get-order"
-  role             = aws_iam_role.get_order.arn
-  runtime          = "python3.13"
-  handler          = "handler.handler"
-  filename         = data.archive_file.get_order.output_path
-  source_code_hash = data.archive_file.get_order.output_base64sha256
-  timeout          = 10
-  memory_size      = 128
-
-  environment {
-    variables = {
-      ORDERS_TABLE = aws_dynamodb_table.orders.name
-    }
-  }
-
-  depends_on = [aws_cloudwatch_log_group.get_order, aws_iam_role_policy.get_order_db]
+  depends_on = [aws_cloudwatch_log_group.orders, aws_iam_role_policy.orders]
 }

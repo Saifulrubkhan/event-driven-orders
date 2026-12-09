@@ -1,52 +1,35 @@
 # Event-driven orders on AWS
 
-A teaching project that accepts an order through an API and processes it
-asynchronously. The frontend is a separate project.
+A teaching project that accepts an order through an API and lets the
+signed-in user fetch it. The frontend is a separate project.
 
 ![Architecture](docs/architecture.drawio.png)
 
-The diagram shows the broader planned architecture; the flow below describes
-the current implementation.
+The diagram shows an earlier design. The flow below is the current API.
 
 ## Follow an order
 
 1. A user signs in with Cognito and sends `POST /orders` to API Gateway.
-2. The create-order Lambda validates the request and stores a `PENDING` order
-   in DynamoDB. It returns immediately with the order ID.
-3. A DynamoDB stream invokes the publisher Lambda, which sends an
-   `OrderPlaced` event to EventBridge.
-4. EventBridge starts a Step Functions workflow. It changes the order to
-   `PROCESSING`, simulates reservation, payment and shipping, then marks the
-   order `COMPLETED` or `FAILED`.
-5. The user can retrieve the order with `GET /orders/{order_id}` or list their
-   orders with `GET /orders`.
-
-Inventory, payment, shipping, refunds and stock release are **simulated**. No
-real stock, money or shipments are affected.
+2. The orders Lambda validates the request and stores a `PENDING` order in
+   DynamoDB. It returns immediately with the order ID.
+3. The user retrieves that order with `GET /orders/{order_id}`.
 
 ## What I learned
 
 - Use AWS SSO and Terraform to configure and manage cloud resources.
 - Build a serverless API with API Gateway, Python Lambda functions and DynamoDB.
 - Use Cognito login and user identities to protect access to orders.
-- Connect services asynchronously with DynamoDB Streams and EventBridge.
-- Model an order workflow and simulated compensation with Step Functions.
-- Use IAM permissions, CloudWatch alarms and an SQS failure queue.
-- Query a DynamoDB index for a user's orders and paginate the results.
+- Use IAM permissions so the API can only write and read its orders table.
 - Monitor costs with AWS Budgets.
 
 ## Where to look
 
 | File or folder | Purpose |
 |---|---|
-| `src/create_order/handler.py` | Validate and create an order |
-| `src/get_order/handler.py` | Get or list the signed-in user's orders |
-| `src/publish_order/handler.py` | Publish new orders to EventBridge |
+| `src/orders/handler.py` | Validate and create an order, or get the signed-in user's order |
 | `terraform/api.tf` | API Gateway and orders table |
-| `terraform/lambda.tf` | API Lambda functions and permissions |
-| `terraform/cognito.tf` | Cognito user pools and clients |
-| `terraform/processing.tf` | Stream, event bus and workflow resources |
-| `terraform/order-workflow.asl.json.tftpl` | Step Functions workflow definition |
+| `terraform/lambda.tf` | API Lambda function and permissions |
+| `terraform/cognito.tf` | Cognito user pool and client |
 | `terraform/budget.tf` | Account-wide budget alert |
 
 ## Deploy the backend
@@ -88,44 +71,21 @@ enforce PKCE for the client. Send the access token as
 
 Send this body to `POST /orders`. Every submission creates a new order: retrying
 after a timeout may create a duplicate. The authenticated user's Cognito `sub`,
-not a value in the request body, is used for ownership.
-
-`GET /orders` returns up to 20 orders and a `next_token` for the next page; pass
-it back as the `next_token` query parameter.
-The DynamoDB index is eventually consistent, so new orders may take a short
-time to appear. Orders created without a verified owner are not accessible
-through this API.
+not a value in the request body, is used for ownership. Fetch that order with
+`GET /orders/{order_id}`. Orders created without a verified owner are not
+accessible through this API.
 
 For local frontend development, Cognito's callback is
 `http://localhost:3000/callback` and API CORS allows `http://localhost:3000`.
 Before deploying the frontend, register its HTTPS callback and update the
 allowed origin. Vite configuration must not contain secrets.
 
-The API uses the public Cognito pool; users from the retained administrator
-pool must register again. Existing orders without an owner need a separate
+The API uses the public Cognito pool. Existing orders without an owner need a separate
 ownership migration. Optional TOTP MFA requires a frontend enrollment flow.
-
-## Try failures
-
-Create an order with one of these SKUs:
-
-| SKU | Simulated failure |
-|---|---|
-| `FAIL-RESERVE` | Reservation |
-| `FAIL-PAYMENT` | Payment, followed by stock release |
-| `FAIL-SHIP` | Shipping, followed by refund and stock release |
-
-See the Step Functions execution history for the simulated steps. Only orders
-inserted after the DynamoDB stream is enabled are processed; older pending
-orders are not backfilled.
 
 ## Demo limitations
 
-Delivery failures go to an SQS queue. CloudWatch alarms exist for queued
-failures and failed or timed-out workflows, but do not send notifications.
-There is no automatic replay or recovery for an order stuck in `PROCESSING`.
-Stream records expire, so inspect failures promptly. API Gateway also has a
-shared best-effort throttle, but no per-user rate limit; neither is a spending
-cap. This is a demo, not a production-ready system. API authentication does
-not restrict AWS principals that are separately allowed to invoke Lambda
-directly.
+API Gateway has a shared best-effort throttle, but no per-user rate limit; neither
+is a spending cap. This is a demo, not a production-ready system. API authentication
+does not restrict AWS principals that are separately allowed to invoke Lambda
+directly. An order stays `PENDING`; nothing updates it after it is created.

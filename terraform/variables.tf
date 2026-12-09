@@ -11,7 +11,7 @@ variable "project_name" {
 }
 
 variable "alert_email" {
-  description = "Where budget and alarm emails go. Set it in terraform.tfvars, never commit it."
+  description = "Where budget emails go. Set it in terraform.tfvars, never commit it."
   type        = string
 }
 
